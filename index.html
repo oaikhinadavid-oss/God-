@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickFix Global | High-Performance Mechanic Network</title>
+    
+    <!-- External Assets -->
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --obsidian: #020617;
+            --slate: #0F172A;
+            --cyan: #22D3EE;
+            --neon: #10B981;
+            --danger: #F43F5E;
+            --gold: #F59E0B;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--obsidian); color: #F8FAFC; line-height: 1.6; overflow-x: hidden; }
+
+        .scam-banner { background: var(--danger); color: white; text-align: center; padding: 12px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; position: sticky; top: 0; z-index: 1100; }
+
+        header { padding: 20px 6%; display: flex; justify-content: space-between; align-items: center; background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(15px); position: sticky; top: 43px; z-index: 1000; border-bottom: 1px solid var(--border); }
+        .logo { font-size: 1.3rem; font-weight: 800; color: white; text-decoration: none; }
+        .logo span { color: var(--cyan); }
+
+        .mode-toggle { display: flex; background: var(--slate); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+        .mode-btn { padding: 6px 12px; border-radius: 6px; border: none; background: transparent; color: #64748B; font-size: 0.65rem; font-weight: 800; cursor: pointer; }
+        .mode-btn.active { background: var(--cyan); color: var(--obsidian); }
+
+        .portal { display: none; padding: 40px 6% 100px; }
+        .portal.active { display: block; }
+
+        .command-bar { max-width: 850px; margin: 0 auto 40px; background: var(--slate); padding: 8px; border-radius: 15px; border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        @media (max-width: 768px) { .command-bar { grid-template-columns: 1fr; } }
+        select, .command-bar input { background: transparent; border: none; padding: 12px; color: white; font-weight: 600; outline: none; font-size: 0.85rem; }
+        select { border-right: 1px solid var(--border); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; }
+        .card { background: var(--slate); border-radius: 24px; padding: 30px; border: 1px solid var(--border); transition: 0.3s; position: relative; }
+        .card:hover { border-color: var(--cyan); transform: translateY(-5px); }
+        
+        /* Star Rating Styles */
+        .rating-box { display: flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+        .star { color: var(--gold); font-size: 0.8rem; }
+        .rating-val { color: var(--gold); font-weight: 800; font-size: 0.9rem; }
+
+        .tech-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 5px; }
+        .tech-meta { font-size: 0.8rem; color: #94A3B8; margin-bottom: 15px; }
+
+        .btn-dispatch { background: var(--cyan); color: var(--obsidian); width: 100%; padding: 16px; border: none; border-radius: 10px; font-weight: 800; text-transform: uppercase; cursor: pointer; text-decoration: none; display: block; text-align: center; }
+
+        .tech-panel { max-width: 450px; margin: 0 auto; background: var(--slate); padding: 30px; border-radius: 24px; border: 1px solid var(--cyan); }
+        .tech-input-group { margin-bottom: 20px; }
+        label { display: block; font-size: 0.65rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; margin-bottom: 8px; }
+        .tech-field { width: 100%; background: var(--obsidian); border: 1px solid var(--border); padding: 15px; border-radius: 10px; color: white; outline: none; }
+        .btn-invoice { background: var(--cyan); color: var(--obsidian); width: 100%; padding: 18px; border: none; border-radius: 10px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+
+        #payment-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2,6,23,0.98); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+        .payment-card { background: var(--slate); padding: 40px; border-radius: 32px; border: 1px solid var(--neon); text-align: center; max-width: 400px; width: 100%; }
+        .amt-display { font-size: 3rem; font-weight: 800; color: white; margin: 15px 0; }
+        .btn-pay-final { background: var(--neon); color: var(--obsidian); width: 100%; padding: 20px; border: none; border-radius: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+
+        /* Rating Overlay After Payment */
+        #rating-overlay { display: none; text-align: center; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px; }
+        .btn-rate { background: var(--gold); color: black; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 0.7rem; display: inline-block; margin-top: 10px; }
+
+        footer { text-align: center; padding: 60px 6%; color: #475569; font-size: 0.7rem; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+<div class="scam-banner">
+    ⚠️ ANY MECHANIC ASKING FOR CASH IS A SCAM. PAY ONLINE FOR 48-HOUR ESCROW PROTECTION. ⚠️
+</div>
+
+<header>
+    <a href="#" class="logo">QUICK<span>FIX</span></a>
+    <div class="mode-toggle">
+        <button class="mode-btn active" onclick="switchMode('client', this)">CLIENT</button>
+        <button class="mode-btn" onclick="switchMode('tech', this)">TECHNICIAN</button>
+    </div>
+</header>
+
+<!-- CLIENT PORTAL -->
+<div id="client-portal" class="portal active">
+    <div class="command-bar">
+        <select id="brandSelect" onchange="runSearch()">
+            <option value="all">CAR BRAND</option>
+            <option value="toyota">TOYOTA</option>
+            <option value="honda">HONDA</option>
+            <option value="mercedes">MERCEDES</option>
+        </select>
+        <select id="areaSelect" onchange="runSearch()">
+            <option value="all">LAGOS AREA</option>
+            <option value="Ikeja">IKEJA</option>
+            <option value="Lekki">LEKKI</option>
+            <option value="Ajah">AJAH</option>
+            <option value="Surulere">SURULERE</option>
+        </select>
+        <input type="text" id="streetInput" placeholder="SEARCH STREET..." onkeyup="runSearch()">
+    </div>
+
+    <div class="container">
+        <div id="status-msg" style="text-align:center; font-weight:800; color:var(--cyan);">RANKING TOP MECHANICS...</div>
+        <div class="grid" id="mechanic-list"></div>
+    </div>
+</div>
+
+<!-- TECHNICIAN PORTAL -->
+<div id="tech-portal" class="portal">
+    <div class="tech-panel">
+        <div class="tech-input-group">
+            <label>Client WhatsApp Number</label>
+            <input type="text" id="client-phone" class="tech-field" placeholder="08012345678">
+        </div>
+        <div class="tech-input-group">
+            <label>Final Job Amount (₦)</label>
+            <input type="number" id="final-amt" class="tech-field" placeholder="15000">
+        </div>
+        <button class="btn-invoice" onclick="sendInvoice()">Send Secure Invoice Link</button>
+    </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="payment-overlay">
+    <div class="payment-card">
+        <div class="amt-display" id="display-amt">₦0</div>
+        <button class="btn-pay-final" id="pay-btn" onclick="processFinalPayment()">Pay Now & Activate Protection</button>
+        
+        <!-- Post-Payment Rating -->
+        <div id="rating-overlay">
+            <p style="font-weight: 800; color: var(--gold);">PAYMENT SUCCESSFUL!</p>
+            <p style="font-size: 0.8rem; margin: 10px 0;">Help us rank this mechanic for other Lagosians:</p>
+            <a href="#" id="rate-link" class="btn-rate">⭐ RATE 5 STARS TO OWNER</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const paystackPublicKey = 'pk_test_PASTE_YOUR_KEY_HERE'; 
+    const ownerWhatsApp = '2348104270230'; 
+    const sheetUrl = 'https://docs.google.com/spreadsheets/d/1wj_SzI7EkcjIeZPhc5X5cPcCXyvMtMl4HIL5Ic-xkKQ/export?format=csv';
+
+    function switchMode(mode, btn) {
+        document.querySelectorAll('.portal').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(mode + '-portal').classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function sendInvoice() {
+        const phone = document.getElementById('client-phone').value;
+        const amt = document.getElementById('final-amt').value;
+        if(!phone || !amt) return alert("Fill all fields");
+        const invoiceLink = `${window.location.href.split('?')[0]}?pay=${amt}`;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent('Job Complete! Pay here: ' + invoiceLink)}`);
+    }
+
+    let allMechanics = [];
+    async function loadData() {
+        try {
+            const response = await fetch(sheetUrl);
+            const text = await response.text();
+            const rows = text.split('\n').filter(r => r.trim() !== "").slice(1);
+            
+            allMechanics = rows.map((row) => {
+                const cols = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                return { 
+                    name: cols[0], 
+                    area: cols[1], 
+                    phone: cols[2], 
+                    service: cols[3], 
+                    address: cols[4], 
+                    rating: parseFloat(cols[9]) || 0 // COLUMN J is Rating
+                };
+            });
+
+            // CEO LOGIC: SORT BY HIGHEST RATING FIRST
+            allMechanics.sort((a, b) => b.rating - a.rating);
+
+            document.getElementById('status-msg').style.display = "none";
+            renderCards(allMechanics);
+        } catch (e) { console.log("Sync Error"); }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.has('pay')) {
+            document.getElementById('display-amt').innerText = "₦" + parseInt(urlParams.get('pay')).toLocaleString();
+            document.getElementById('payment-overlay').style.display = 'flex';
+        }
+    }
+
+    function renderCards(data) {
+        const list = document.getElementById('mechanic-list');
+        list.innerHTML = "";
+        data.forEach(m => {
+            // Generate Stars UI
+            let stars = "";
+            for(let i=0; i<5; i++) {
+                stars += `<i class="fas fa-star star" style="color: ${i < Math.floor(m.rating) ? 'var(--gold)' : '#334155'}"></i>`;
+            }
+
+            list.innerHTML += `
+                <div class="card">
+                    <div class="rating-box">
+                        ${stars} <span class="rating-val">${m.rating.toFixed(1)}</span>
+                    </div>
+                    <div class="tech-name">${m.name}</div>
+                    <div class="tech-meta">${m.service} • ${m.area}</div>
+                    <a href="tel:${m.phone}" class="btn-dispatch" onclick="notifyOwner('${m.name}')">Free Dispatch Call</a>
+                </div>
+            `;
+        });
+    }
+
+    function notifyOwner(name) {
+        const msg = encodeURIComponent(`🚨 CALL ALERT: A client is calling top-rated mechanic: ${name}.`);
+        window.open(`https://wa.me/${ownerWhatsApp}?text=${msg}`, '_blank');
+    }
+
+    function processFinalPayment() {
+        const amt = new URLSearchParams(window.location.search).get('pay');
+        let handler = PaystackPop.setup({
+            key: paystackPublicKey,
+            email: "payments@quickfix.ng",
+            amount: amt * 100,
+            callback: function() {
+                document.getElementById('pay-btn').style.display = 'none';
+                document.getElementById('rating-overlay').style.display = 'block';
+                const rateMsg = encodeURIComponent(`I have just paid ₦${amt}. I am giving the mechanic 5 STARS! Update his ranking on the site.`);
+                document.getElementById('rate-link').href = `https://wa.me/${ownerWhatsApp}?text=${rateMsg}`;
+            }
+        });
+        handler.openIframe();
+    }
+
+    function runSearch() {
+        const brand = document.getElementById('brandSelect').value.toLowerCase();
+        const area = document.getElementById('areaSelect').value.toLowerCase();
+        const street = document.getElementById('streetInput').value.toLowerCase();
+        const filtered = allMechanics.filter(m => (brand === 'all' || m.service.toLowerCase().includes(brand)) && (area === 'all' || m.area.toLowerCase() === area) && (m.address.toLowerCase().includes(street) || m.name.toLowerCase().includes(street)));
+        renderCards(filtered);
+    }
+
+    loadData();
+</script>
+</body>
+</html>
